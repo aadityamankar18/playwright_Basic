@@ -1,42 +1,48 @@
 import {test, expect} from '@playwright/test';
 
-test('Handle Alerts', async ({page}) =>{
-    await page.goto("https://the-internet.herokuapp.com/javascript_alerts");
+const URL = 'https://the-internet.herokuapp.com/javascript_alerts';
 
-    page.on('dialog', async dialog => {
-        console.log("Alert Text is: " + dialog.message());
-        await dialog.accept();
+test.describe('JavaScript Alerts', () => {
+    test.beforeEach(async ({ page }) => {
+        await page.goto(URL);
     });
 
-    await page.locator("//button[text()='Click for JS Alert']").click();
-    await page.waitForTimeout(2000);
-    await expect(page.locator("#result")).toHaveText("You successfully clicked an alert");
-});
+    test('Handle Alert', async ({page}) => {
+        page.once('dialog', async dialog => {
+            console.log("Alert Text is: " + dialog.message());
+            await dialog.accept();
+        });
 
-test('Handle Confirm Alert', async ({page}) =>{
-    await page.goto("https://the-internet.herokuapp.com/javascript_alerts");
+        await page.locator("//button[text()='Click for JS Alert']").click();
+        await expect(page.locator("#result")).toHaveText("You successfully clicked an alert");
 
-    page.on('dialog', async dialog => {
-        console.log("Alert Text is: " + dialog.message());
-        await dialog.dismiss();
+        const result = await page.locator("//p[@id='result']").textContent();
+        console.log(result);
     });
 
-    await page.locator("//button[text()='Click for JS Confirm']").click();
-    await page.waitForTimeout(2000);
-    await expect(page.locator("#result")).toHaveText("You clicked: Cancel");
-});
+    test('Handle Confirm Alert', async ({page}) => {
+        page.once('dialog', async dialog => {
+            console.log("Alert Text is: " + dialog.message());
+            await dialog.dismiss();
+        });
 
-test('Handle Prompt Alert', async ({page}) =>{
-    await page.goto("https://the-internet.herokuapp.com/javascript_alerts");
+        await page.locator("//button[text()='Click for JS Confirm']").click();
+        await expect(page.locator("#result")).toHaveText("You clicked: Cancel");
 
-    page.on('dialog', async dialog => {
-        
-        console.log("Alert Text is: " + dialog.message());
-        await dialog.accept("Aaditya");
+        const result = await page.locator("//p[@id='result']").textContent();
+        console.log(result);
     });
 
-    await page.locator("//button[text()='Click for JS Prompt']").click();
-    
-    await page.waitForTimeout(2000);
-    await expect(page.locator("#result")).toHaveText("You entered: Aaditya");
+    test('Handle Prompt Alert', async ({page}) => {
+        page.once('dialog', async dialog => {
+            console.log("Alert Text is: " + dialog.message());
+            await dialog.accept("Aaditya");
+        });
+
+        await page.locator("//button[text()='Click for JS Prompt']").click();
+        await expect(page.locator("#result")).toHaveText("You entered: Aaditya");
+
+        const result = await page.locator("//p[@id='result']").textContent();
+        console.log(result);
+    });
 });
